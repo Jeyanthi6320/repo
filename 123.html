@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Modern Todo List</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(rgba(106, 17, 203, 0.85), rgba(37, 117, 252, 0.85)),
+                  url('https://images.unsplash.com/photo-1517817748493-49ec54a32458?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+    }
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      width: 400px;
+      max-width: 90%;
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.8s ease;
+    }
+    h2 { text-align: center; color: #444; margin-bottom: 20px; }
+    form { display: flex; justify-content: space-between; margin-bottom: 20px; }
+    input[type="text"] {
+      flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 10px; outline: none; transition: 0.3s;
+    }
+    input[type="text"]:focus {
+      border-color: #2575fc; box-shadow: 0 0 8px rgba(37,117,252,0.4);
+    }
+    button {
+      padding: 10px 15px; margin-left: 10px; border: none; background: #2575fc; color: #fff;
+      border-radius: 10px; cursor: pointer; transition: background 0.3s;
+    }
+    button:hover { background: #6a11cb; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; margin: 8px 0; background: #f9f9f9; border-radius: 10px;
+      border-left: 6px solid #2575fc; transition: 0.3s;
+    }
+    li.done { text-decoration: line-through; color: #999; border-left-color: #28a745; }
+    .actions { display: flex; gap: 10px; }
+    .delete { color: #dc3545; cursor: pointer; font-weight: bold; font-size: 18px; }
+    .delete:hover { color: #a71d2a; }
+    .checkbox { margin-right: 10px; cursor: pointer; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✨ My Todo List</h2>
+    <form id="todoForm">
+      <input type="text" id="taskInput" placeholder="Add a new task..." required>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const form = document.getElementById('todoForm');
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = task.done ? "done" : "";
+        li.innerHTML = `
+          <div>
+            <input type="checkbox" class="checkbox" ${task.done ? "checked" : ""} onclick="toggleTask(${index})">
+            ${task.text}
+          </div>
+          <div class="actions">
+            <span class="delete" onclick="deleteTask(${index})">❌</span>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newTask = taskInput.value.trim();
+      if (newTask) {
+        tasks.push({ text: newTask, done: false });
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        taskInput.value = "";
+        renderTasks();
+      }
+    });
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
